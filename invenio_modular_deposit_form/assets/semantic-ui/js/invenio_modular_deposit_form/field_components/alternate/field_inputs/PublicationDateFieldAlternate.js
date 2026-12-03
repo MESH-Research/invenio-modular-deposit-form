@@ -99,14 +99,17 @@ const PublicationDateFieldAlternate = ({
 
   const currentDate = new Date();
   const currentYear = String(currentDate.getFullYear());
-  const currentDay = String(currentDate.getDate()).padStart(2, "0");
-  const currentMonth = String(currentDate.getMonth() + 1).padStart(2, "0");
+  // const currentDay = String(currentDate.getDate()).padStart(2, "0");
+  // const currentMonth = String(currentDate.getMonth() + 1).padStart(2, "0");
 
   const parsedInitial = parsePublicationDateString(publicationDateValue);
 
   const [yearValue, setYearValue] = useState(() => parsedInitial?.start.y ?? currentYear);
-  const [monthValue, setMonthValue] = useState(() => parsedInitial?.start.m ?? currentMonth);
-  const [dayValue, setDayValue] = useState(() => parsedInitial?.start.d ?? currentDay);
+  // NOTE: Defaulting to a value here for month and day will cause an infinite
+  // render loop. If month and day defaults are needed, set in the default form
+  // field values config.
+  const [monthValue, setMonthValue] = useState(() => parsedInitial?.start.m ?? null);
+  const [dayValue, setDayValue] = useState(() => parsedInitial?.start.d ?? null);
   const [endYearValue, setEndYearValue] = useState(() =>
     parsedInitial?.useRange ? (parsedInitial.end?.y ?? null) : null
   );

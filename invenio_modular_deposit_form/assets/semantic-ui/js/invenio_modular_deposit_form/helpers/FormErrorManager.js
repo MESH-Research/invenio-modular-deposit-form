@@ -23,16 +23,10 @@ function isRecordFieldErrorPath(path) {
  * `descendArrays: true` and `includeLeaf: (v) => v !== undefined` (omit Yup array holes).
  *
  * @param {Object|null|undefined} errorsObj - `errors` or `initialErrors`
- * @param {string} [label] - label for debug logs (e.g. `"errors"` / `"initialErrors"`)
  * @returns {string[]}
  */
-function flattenDefinedRecordErrorPaths(errorsObj, label = "errors") {
+function flattenDefinedRecordErrorPaths(errorsObj) {
   if (errorsObj == null || typeof errorsObj !== "object") {
-    console.log(
-      "[FormErrorManager] flattenDefinedRecordErrorPaths",
-      label,
-      "stage: skip (null/non-object)"
-    );
     return [];
   }
 
@@ -40,19 +34,7 @@ function flattenDefinedRecordErrorPaths(errorsObj, label = "errors") {
     descendArrays: true,
     includeLeaf: (v) => v !== undefined,
   });
-  console.log(
-    "[FormErrorManager] flattenDefinedRecordErrorPaths",
-    label,
-    "stage: raw keys from flattenKeysDotJoined(record errors options)",
-    raw
-  );
   const filtered = raw.filter(isRecordFieldErrorPath);
-  console.log(
-    "[FormErrorManager] flattenDefinedRecordErrorPaths",
-    label,
-    "stage: after RECORD_FIELD_ERROR_ROOTS filter",
-    filtered
-  );
   return filtered;
 }
 
@@ -195,10 +177,6 @@ class FormErrorManager {
    */
   errorsToFieldSets = () => {
     const { errors, touched, initialErrors, initialValues, values } = this.formik;
-    // console.log("errordebug: Raw errors:", errors);
-    // console.log("errordebug: Raw touched:", touched);
-    // console.log("errordebug: Raw initialErrors:", initialErrors);
-    // console.log("errordebug: Raw initialValues:", initialValues);
     const errorFields = flattenDefinedRecordErrorPaths(errors);
     // Formik may set a leaf to `false` (explicitly untouched); do not count those paths as touched.
     const touchedFields = flattenKeysDotJoined(touched, {
@@ -207,7 +185,7 @@ class FormErrorManager {
     const touchedErrorFields = errorFields?.filter(
       (item) => touchedFields.includes(item) || getTouchedParent(touched, item, true)
     );
-    const initialErrorFields = flattenDefinedRecordErrorPaths(initialErrors, "initialErrors");
+    const initialErrorFields = flattenDefinedRecordErrorPaths(initialErrors);
     const initialErrorFieldsUntouched = initialErrorFields?.filter(
       (item) => !touchedFields.includes(item)
     );

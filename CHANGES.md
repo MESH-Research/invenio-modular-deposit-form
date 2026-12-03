@@ -6,6 +6,12 @@ more details. -->
 
 # Changes
 
+## Version 0.5.2 (2026-12-02)
+
+- **Publication date field**: There was an infinite re-render bug that froze the
+  form page if a record lacked a day and/or month value (e.g., "2026-03"). This
+  is now fixed.
+
 ## Version 0.5.1 (2026-11-27)
 
 - **harmonize creatibutor `name` subfield handling**: Ensure that the
