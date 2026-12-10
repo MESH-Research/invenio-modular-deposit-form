@@ -16,7 +16,7 @@ import PropTypes from "prop-types";
 import React, { useEffect, useRef } from "react";
 import { useFormikContext } from "formik";
 import { useSelector } from "react-redux";
-import { Icon, Loader, Message } from "semantic-ui-react";
+import { Icon, Message } from "semantic-ui-react";
 import { i18next } from "@translations/invenio_modular_deposit_form/i18next";
 import {
   DISCARD_PID_FAILED,
@@ -531,7 +531,7 @@ function ActionToastMessage({ feedback, hideMessageIcon, loading, message }) {
         <p className="pt-15 pr-15 pl-15 pb-15">{message}</p>
       </Message.Content>
       {loading ? (
-        <Loader active inline size="small" />
+        <Icon loading name="spinner" className="ml-0 mr-15" />
       ) : !hideMessageIcon ? (
         <Icon name={icon} className="ml-0 mr-15" />
       ) : null}

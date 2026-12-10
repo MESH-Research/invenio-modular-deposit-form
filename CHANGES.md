@@ -6,6 +6,12 @@ more details. -->
 
 # Changes
 
+## Version 0.5.3 (2026-12-10)
+
+- **Form feedback spinner**: Add correct padding to activity spinner during
+  actions like publication and save, and switch the Loader with a SUI loading
+  Icon so that it picks up text colours.
+
 ## Version 0.5.2 (2026-12-02)
 
 - **Publication date field**: There was an infinite re-render bug that froze the
