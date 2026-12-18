@@ -531,9 +531,9 @@ function ActionToastMessage({ feedback, hideMessageIcon, loading, message }) {
         <p className="pt-15 pr-15 pl-15 pb-15">{message}</p>
       </Message.Content>
       {loading ? (
-        <Icon loading name="spinner" className="ml-0 mr-15" />
+        <Icon loading name="spinner" className="ml-0 mr-15 small" />
       ) : !hideMessageIcon ? (
-        <Icon name={icon} className="ml-0 mr-15" />
+        <Icon name={icon} className="ml-0 mr-15 regular" />
       ) : null}
     </Message>
   );

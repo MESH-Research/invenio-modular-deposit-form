@@ -6,6 +6,7 @@
 - **Header styles**: Fix header style regressions after a11y work.
 - **User profile data**: Add groups to the filter passing user profile data into
   the deposit form.
+- **Feedback icon tweaks**: Tweak the size of icons in form feedback messages.
 
 ## Version 0.5.3 (2026-12-10)
 
