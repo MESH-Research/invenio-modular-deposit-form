@@ -1,10 +1,8 @@
-<!-- Copyright (C) 2023-2024 Mesh Research.
-
-Invenio Modular Deposit Form is free software; you can redistribute it
-and/or modify it under the terms of the MIT License; see LICENSE file for
-more details. -->
-
 # Changes
+
+## Version 0.5.4 (2026-12-18)
+
+- **Security**: Ensure transitive orjson dependency is excluded.
 
 ## Version 0.5.3 (2026-12-10)
 
