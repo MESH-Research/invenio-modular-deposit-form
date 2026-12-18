@@ -3,6 +3,7 @@
 ## Version 0.5.4 (2026-12-18)
 
 - **Security**: Ensure transitive orjson dependency is excluded.
+- **Header styles**: Fix header style regressions after a11y work.
 
 ## Version 0.5.3 (2026-12-10)
 

@@ -55,7 +55,7 @@ function ResourceTypeSelectorFieldInner({
   label = i18next.t("Resource type"),
   icon = "tag",
   options: optionsProp,
-  labelclassname = "field-label-class",
+  labelclassname = "field-label-class invenio-field-label",
   required,
   showLabel = true,
   shortcutResourceTypeIds: shortcutResourceTypeIdsProp,

@@ -397,6 +397,19 @@
     }
   }
 
+  /* Base field-label styling for composite group titles (`FieldGroupLabel`) rendered as
+   * `<span class="field-label-class invenio-field-label">` outside `.prominent-field-label`.
+   * Mirrors Semantic UI's `.ui.form .field > label` defaults so non-prominent group labels
+   * (e.g. Licenses under Rights and Permissions) match `<label>` siblings. */
+  .field > span.invenio-field-label {
+    display: block;
+    margin: 0em 0em @4px 0em;
+    color: @textColor;
+    font-size: @relativeSmall;
+    font-weight: @bold;
+    text-transform: none;
+  }
+
   /* Prominent field label (alternate layout): legend-like typography on the top-level field label.
    * Targets `.invenio-field-label` (not only `label`) so composite group titles rendered as
    * `<span class="… invenio-field-label">` (visual legend; fieldset has sr-only `<legend>`)
