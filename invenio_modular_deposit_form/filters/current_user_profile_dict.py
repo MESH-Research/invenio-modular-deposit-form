@@ -15,6 +15,7 @@ Use in templates like: {{ "" | current_user_profile_dict }}
 """
 
 from flask import current_app
+from flask_login import current_user
 from invenio_userprofiles.api import current_userprofile
 
 
@@ -24,8 +25,16 @@ def current_user_profile_dict(value):
     The value argument is unused but required for Jinja filter syntax.
     For anonymous users or when profile data is missing, returns a dict with
     id "" and empty strings for each profile field.
+    Always includes `groups`, a list of the current user's Invenio role names.
     """
-    result = {"id": ""}
+    result = {
+        "id": "",
+        "groups": (
+            [role.name for role in current_user.roles]
+            if current_user.is_authenticated
+            else []
+        ),
+    }
     schema = current_app.config.get("ACCOUNTS_USER_PROFILE_SCHEMA")
     if schema and getattr(schema, "fields", None):
         for field in schema.fields.keys():

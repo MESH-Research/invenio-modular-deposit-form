@@ -4,6 +4,8 @@
 
 - **Security**: Ensure transitive orjson dependency is excluded.
 - **Header styles**: Fix header style regressions after a11y work.
+- **User profile data**: Add groups to the filter passing user profile data into
+  the deposit form.
 
 ## Version 0.5.3 (2026-12-10)
 
