@@ -3,6 +3,7 @@
 ## Version 0.5.4 (2026-12-18)
 
 - **Security**: Ensure transitive orjson dependency is excluded.
+- **Feedback icon tweaks**: Tweak the size of icons in form feedback messages.
 
 ## Version 0.5.3 (2026-12-10)
 
