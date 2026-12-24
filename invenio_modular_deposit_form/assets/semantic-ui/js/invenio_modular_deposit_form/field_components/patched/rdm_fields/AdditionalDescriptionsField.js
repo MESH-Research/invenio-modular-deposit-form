@@ -67,7 +67,8 @@ export class AdditionalDescriptionsField extends Component {
     return (
       <ArrayField
         addButtonLabel={i18next.t("Add description")}
-        className="additional-descriptions"
+        addButtonClassName="mb-0"
+        className="additional-descriptions mb-0"
         defaultNewValue={emptyAdditionalDescription}
         fieldPath={fieldPath}
         onAfterAdd={({ index }) =>

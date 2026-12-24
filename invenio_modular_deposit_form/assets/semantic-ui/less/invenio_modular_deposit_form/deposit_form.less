@@ -350,6 +350,17 @@
     }
   }
 
+  .form-feedback {
+    .ui.attached.message {
+      border-radius: @defaultBorderRadius;
+    }
+
+    .validation-error-feedback-link {
+      text-align: left;
+      width: 100%;
+    }
+  }
+
   .deposit-right-sidebar {
     .invenio-fieldset.invenio-form-section.basic {
       padding: 0;
@@ -366,11 +377,19 @@
 
     .form-feedback {
       box-shadow: @submission-stack-shadow;
-      clip-path: inset(
-        -@submission-stack-clip -@submission-stack-clip 0 -@submission-stack-clip
-      );
 
-      .ui.message {
+      @media (min-width: @computerBreakpoint) {
+        clip-path: inset(
+          -@submission-stack-clip -@submission-stack-clip
+            0 -@submission-stack-clip
+        );
+        position: relative;
+        margin-bottom: -0.25rem;
+        z-index: 1000;
+      }
+
+      .ui.attached.message {
+        border-radius: @defaultBorderRadius @defaultBorderRadius 0 0;
         box-shadow: none;
       }
     }
@@ -751,29 +770,6 @@
     }
   }
 
-  #positive-feedback-div,
-  #warning-feedback-div,
-  #negative-feedback-div,
-  #info-feedback-div {
-    border-radius: @defaultBorderRadius;
-
-    .ui.button.basic {
-      border: none;
-      box-shadow: none !important;
-      padding: 0;
-      .label {
-        position: relative;
-        top: -0.15em;
-        margin-left: 1em;
-      }
-    }
-  }
-
-  .validation-error-feedback-link {
-    text-align: left;
-    width: 100%;
-  }
-
   /* Open creatibutor add/edit inline form: faint neutral fill matching the active sidebar item. */
   fieldset.invenio-form-section[class*="-item-form"] {
     background-color: #f3f4f5;
@@ -796,6 +792,10 @@
    *     shows a single info-circle Popup trigger (`horizontal-help-trigger`)
    *     floated to the top-right corner so it sits "to the right of the
    *     components" without pushing layout. */
+  .segment:has(.horizontal-access) {
+    padding-top: 0;
+  }
+
   .horizontal-submission,
   .horizontal-access {
     margin-top: 0;
@@ -810,6 +810,13 @@
         cursor: pointer;
         color: @primaryColor;
       }
+    }
+  }
+
+  .horizontal-submission-controls {
+    padding-bottom: 0 !important;
+    .card {
+      padding-bottom: 1rem !important;
     }
   }
 

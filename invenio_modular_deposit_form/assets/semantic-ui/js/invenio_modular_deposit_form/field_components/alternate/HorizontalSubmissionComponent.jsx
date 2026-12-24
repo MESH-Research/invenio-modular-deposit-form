@@ -35,7 +35,7 @@ const HelpTextContent = ({ canDeleteDraft }) => (
       {canDeleteDraft && "delete the deposit or "}change the attached files. To add or change files
       for a published deposit you must create a new version of the record.
     </p>
-    <p>
+    <p className="pb-0">
       Deposits can only be <b>deleted while they are drafts</b>. Once you publish your deposit, you
       can only restrict access and/or create a new version.
     </p>
@@ -65,7 +65,7 @@ const HorizontalSubmissionComponent = () => {
       </Grid.Column>
       <Grid.Column
         id="save-button-description"
-        className="computer tablet only helptext horizontal-submission-helptext"
+        className="computer tablet only helptext horizontal-submission-helptext pb-0 pt-0"
       >
         <HelpTextContent canDeleteDraft={canDeleteDraft} />
       </Grid.Column>

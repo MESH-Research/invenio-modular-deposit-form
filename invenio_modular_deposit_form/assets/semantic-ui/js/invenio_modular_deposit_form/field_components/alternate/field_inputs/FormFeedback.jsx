@@ -486,7 +486,7 @@ const FormFeedback = ({
     return null;
   }
 
-  const wrapperClass = ["form-feedback", className, classnames].filter(Boolean).join(" ");
+  const wrapperClass = ["form-feedback p-0", className, classnames].filter(Boolean).join(" ");
 
   return (
     <div className={wrapperClass}>
