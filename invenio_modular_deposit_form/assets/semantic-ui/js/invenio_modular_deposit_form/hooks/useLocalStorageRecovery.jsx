@@ -1,7 +1,7 @@
 // Part of invenio-modular-deposit-form
 // Copyright (C) 2023-2026, MESH Research
 //
-// invenio-modular-deposit-form is free software; you can redistribute and/or modify it
+// invenio-modular-deposit-form is free software; you can redistribute it and/or modify it
 // under the terms of the MIT License; see LICENSE file for more details.
 
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
@@ -11,6 +11,7 @@ import { useStore } from "react-redux";
 import { areDeeplyEqual, focusFirstElement } from "../helpers/utils";
 
 const AUTOSAVE_DEBOUNCE_MS = 500;
+const DEFAULT_STORAGE_TTL_MS = 24 * 60 * 60 * 1000;
 
 // Server-managed/computed fields that are part of the Formik deposit schema but
 // are owned by the backend or Redux (populated from the API / files store, not
@@ -65,6 +66,7 @@ function useLocalStorageRecovery(currentUserprofile, currentFormPage) {
   const { values, initialValues, isSubmitting, resetForm } = useFormikContext();
   const storageValuesKey = `rdmDepositFormValues.${user}.${initialValues?.id}`;
   const storageValuesDefaultKey = `rdmDepositFormValues.${user}.undefined`;
+  const storageValuesDefaultExpiryKey = `${storageValuesDefaultKey}.expiresAt`;
   const autosaveTimeoutRef = useRef(null);
   const store = useStore();
 
@@ -74,6 +76,25 @@ function useLocalStorageRecovery(currentUserprofile, currentFormPage) {
     setRecoveryAsked(true);
     focusFirstElement(currentFormPage, true);
   }, [currentFormPage]);
+
+  const restoreValues = useCallback(
+    (snapshot) => {
+      // Overlay server-managed keys from the live record onto the recovered
+      // snapshot. The snapshot intentionally omits these (we strip them on
+      // save), and pre-existing snapshots saved by older code may have stale
+      // copies; either way, the live Redux record is the source of truth.
+      // Keep the snapshot in localStorage on accept so a reload without
+      // further edits can still offer recovery; submit clears it.
+      const reduxState = store.getState();
+      const liveRecord = reduxState.deposit?.record ?? {};
+      const fileEntryCount = Object.keys(reduxState.files?.entries ?? {}).length;
+      const merged = overlayServerManagedKeys(snapshot, liveRecord, fileEntryCount);
+      resetForm({ values: merged });
+      setRecoveredStorageValues(null);
+      focusFirstElement(currentFormPage, true);
+    },
+    [currentFormPage, resetForm, store]
+  );
 
   // keep changed form values in local storage (debounced so rapid edits
   // collapse into a single write once the user pauses). Server-managed keys
@@ -88,6 +109,12 @@ function useLocalStorageRecovery(currentUserprofile, currentFormPage) {
         `rdmDepositFormValues.${currentUserprofile.id}.${values.id}`,
         JSON.stringify(stripServerManagedKeys(values))
       );
+      if (values.id === undefined) {
+        window.localStorage.setItem(
+          storageValuesDefaultExpiryKey,
+          String(Date.now() + DEFAULT_STORAGE_TTL_MS)
+        );
+      }
       setStorageDataPresent(true);
       autosaveTimeoutRef.current = null;
     }, AUTOSAVE_DEBOUNCE_MS);
@@ -113,6 +140,26 @@ function useLocalStorageRecovery(currentUserprofile, currentFormPage) {
   // COMPARE_IGNORE_KEYS (server-managed paths we strip on save and overlay
   // from live state on restore — see handleStorageData).
   useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const autoRestore = urlParams.get("autoRestore") === "1";
+    if (urlParams.has("autoRestore")) {
+      urlParams.delete("autoRestore");
+      const search = urlParams.toString();
+      window.history.replaceState(
+        window.history.state,
+        document.title,
+        `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`
+      );
+    }
+
+    if (initialValues?.id === undefined) {
+      const expiresAt = Number(window.localStorage.getItem(storageValuesDefaultExpiryKey));
+      if (expiresAt && Date.now() > expiresAt) {
+        window.localStorage.removeItem(storageValuesDefaultKey);
+        window.localStorage.removeItem(storageValuesDefaultExpiryKey);
+      }
+    }
+
     const storageValues = window.localStorage.getItem(storageValuesKey);
     const storageValuesObj = JSON.parse(storageValues);
     if (
@@ -120,8 +167,14 @@ function useLocalStorageRecovery(currentUserprofile, currentFormPage) {
       !!storageValuesObj &&
       !areDeeplyEqual(storageValuesObj, initialValues, COMPARE_IGNORE_KEYS)
     ) {
-      setRecoveredStorageValues(storageValuesObj);
-      setStorageDataPresent(true);
+      if (autoRestore) {
+        restoreValues(storageValuesObj);
+        setStorageDataPresent(true);
+        setRecoveryAsked(true);
+      } else {
+        setRecoveredStorageValues(storageValuesObj);
+        setStorageDataPresent(true);
+      }
     } else {
       setRecoveryAsked(true);
     }
@@ -142,39 +195,24 @@ function useLocalStorageRecovery(currentUserprofile, currentFormPage) {
     // we will end up with counterintuitive offers to restore after
     // saving or publishing.
     window.localStorage.removeItem(storageValuesDefaultKey);
+    window.localStorage.removeItem(storageValuesDefaultExpiryKey);
   }, [isSubmitting]);
 
   const handleStorageData = useCallback(
     (recover) => {
       if (recover) {
-        // Overlay server-managed keys from the live record onto the recovered
-        // snapshot. The snapshot intentionally omits these (we strip them on
-        // save), and pre-existing snapshots saved by older code may have stale
-        // copies; either way, the live Redux record is the source of truth.
-        // Keep the snapshot in localStorage on accept so a reload without
-        // further edits can still offer recovery; submit clears it.
-        const reduxState = store.getState();
-        const liveRecord = reduxState.deposit?.record ?? {};
-        const fileEntryCount = Object.keys(reduxState.files?.entries ?? {}).length;
-        const merged = overlayServerManagedKeys(
-          recoveredStorageValues,
-          liveRecord,
-          fileEntryCount
-        );
-        async function doSetInitialValues() {
-          resetForm({ values: merged });
-        }
-        doSetInitialValues();
-        setRecoveredStorageValues(null);
-        focusFirstElement(currentFormPage, true);
+        restoreValues(recoveredStorageValues);
       } else {
         // Decline: drop the snapshot so we don't re-prompt on the next visit.
         window.localStorage.removeItem(
           `rdmDepositFormValues.${currentUserprofile.id}.${values.id}`
         );
+        if (values.id === undefined) {
+          window.localStorage.removeItem(storageValuesDefaultExpiryKey);
+        }
       }
     },
-    [currentFormPage, currentUserprofile.id, recoveredStorageValues, resetForm, store, values.id]
+    [currentUserprofile.id, recoveredStorageValues, restoreValues, storageValuesDefaultExpiryKey, values.id]
   );
 
   return useMemo(

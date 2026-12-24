@@ -4,7 +4,7 @@ requires = ["babel>2.8", "setuptools>=83", "wheel"]
 
 [project]
 name = "invenio-modular-deposit-form"
-version = "0.5.4"
+version = "0.5.5"
 description = "An InvenioRDM extension that adds a more modular and customizable version of the record deposit form"
 readme = "README.md"
 keywords = ["deposit-form", "extensions", "invenio", "inveniordm", "ui"]
@@ -207,7 +207,7 @@ ini_options.log_cli_level = "DEBUG"
 ini_options.isort_show_files = true
 
 [tool.bumpversion]
-current_version = "0.5.4"
+current_version = "0.5.5"
 parse = "(?P<major>\\d+)\\.(?P<minor>\\d+)\\.(?P<patch>\\d+)"
 serialize = ["{major}.{minor}.{patch}"]
 search = "{current_version}"

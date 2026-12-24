@@ -1,5 +1,16 @@
 # Changes
 
+## Version 0.5.5 (2026-12-23)
+
+- **Local storage recovery**:
+  - Discard local form value backups of the form values without a record id
+    after 1 day to minimize confusing restore prompts.
+  - Add support for passing URL parameter to skip the restore prompts and
+    auto-restore, for cases like Globus token authentication where users always
+    want to continue where they left off.
+- **Layout**:
+  - Improve layout for submission, descriptions, and form feedback fields.
+
 ## Version 0.5.4 (2026-12-18)
 
 - **Security**: Ensure transitive orjson dependency is excluded.

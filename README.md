@@ -6,7 +6,7 @@ An InvenioRDM extension that adds modular, configurable layout and client-side v
 
 **Beta version** — Usage and configuration may change.
 
-Version 0.5.4
+Version 0.5.5
 
 ## Copyright
 
